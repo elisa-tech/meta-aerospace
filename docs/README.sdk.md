@@ -57,24 +57,6 @@ cd meta-aerospace
 
 ```
 
----
-
-### Choose or create the target configuration file
-
-The directory `kas/` contains the existing target configurations. If your planned target isn't available,
-copy an existing Kas configuration file to create a new target build configuration.
-
-As an example:
-
-```bash
-cd kas
-cp cfs-sgl-qemuriscv64.yml cfs-sgl-beaglev-fire.yml
-vim cfs-sgl-beaglev-fire.yml
-cd ~/aerospace-wg
-
-```
-*Modify `cfs-sgl-beaglev-fire.yml` as needed for the RISC-V 64 architecture parameters.*
-
 
 ---
 
@@ -91,8 +73,13 @@ cd ~/aerospace-wg/
 kas checkout meta-aerospace/kas/cfs-sgl-qemuriscv64.yml
 kas shell meta-aerospace/kas/cfs-sgl-qemuriscv64.yml
 ```
+> ***Note:*** 
+> For qemuarm64 target use the `cfs-sgl-qemuarm64.yml` configuration file.
+> This guide uses `qemuriscv64` so you need to adapt path or file names if necessary. 
+> If your planned target isn't available check the section [Create a target configuration file](#create-a-target-configuration-file) 
 
-Compile the baseline Yocto image for the RISC-V target.
+
+Compile the baseline Yocto image for the target.
 
 ```bash
 # check
@@ -288,3 +275,29 @@ Expected output should include SAMPLE: NOOP command, similar to:
 ```text
 EVS Port1 1980-012-14:08:44.50306 66/1/SAMPLE_APP 3: SAMPLE: NOOP command v<cFS version>
 ```
+
+
+
+---
+
+### Create a target configuration file
+
+The directory `kas/` contains the existing target configurations. If your
+planned target isn't available, copy an existing Kas configuration file to
+create a new target build configuration.
+
+As an example:
+
+```bash
+cd ~/aerospace-wg/meta-aerospace/kas/
+cp cfs-sgl-qemuriscv64.yml cfs-sgl-beaglev-fire.yml
+vim cfs-sgl-beaglev-fire.yml
+cd ~/aerospace-wg
+
+```
+Modify `cfs-sgl-beaglev-fire.yml` as needed for the RISC-V 64 architecture
+parameters. 
+More kas configurations that can serve as template can be found in
+the [Space Grade Linux repository](https://github.com/space-grade-linux/meta-sgl/tree/main/kas).
+
+
