@@ -205,7 +205,7 @@ cp sample_defs/toolchain-riscv64-poky-linux.cmake sample_defs/toolchain-riscv64-
 | Variable | Value |
 | --- | --- |
 | `POKY_SYSROOT_ID` | `riscv64-sgl-linux` |
-| `TOOLCHAIN_TOP` | `~/sgl-sdk` *(Absolute path to installed SDK)* |
+| `TOOLCHAIN_TOP` | `$ENV{HOME}/sgl-sdk` *(Absolute path to installed SDK)* |
 | `SDKHOSTBINDIR` | `${TOOLCHAIN_TOP}/sysroots/x86_64-sglsdk-linux/usr/bin/${CMAKE_SYSTEM_PROCESSOR}-sgl-linux` |
 | `TARGETPREFIX` | `${CMAKE_SYSTEM_PROCESSOR}-sgl-linux-` |
 
@@ -256,7 +256,7 @@ file build-qemu_yocto_linux/exe/host/*
 
 ### Verify principal Functionality
 
-Using the native and target sysroots in the SDK, the target binaries can be run:
+Using the native and target sysroots in the SDK, the target binaries can be run on :
 
 ```bash
 # set the environment
