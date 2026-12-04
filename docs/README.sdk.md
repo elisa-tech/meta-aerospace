@@ -146,7 +146,7 @@ cd ~/sgl-cfs-workspace
 
 ```
 
-> **Important Note:** Do **not** manually `source` the SDK `environment-setup-*` script (e.g., `~/sgl-sdk/environment-setup-riscv64-sgl-linux`). The cFS CMake configuration manages paths directly using the settings configured in the next steps.
+> **Important Note:** Do **not** manually `source` the SDK `environment-setup-*` script (e.g., `~/sgl-sdk/environment-setup-riscv64-sgl-linux`) here. The cFS CMake configuration manages paths directly using the settings configured in the next steps. 
 
 ### Clone NASA cFS and Submodules
 
@@ -256,7 +256,10 @@ build-qemu_yocto_linux/exe/host/cmd_send: ELF 64-bit LSB pie executable, x86-64,
 #### Smoke test in QEMU user-mode emulation
 
 For a quick smoke test, the target binaries can be run using QEMU user-mode
-emulation (`qemu-riscv64`) together with the sysroot shipped with the SDK:
+emulation (`qemu-riscv64`) together with the sysroot shipped with the SDK.
+
+Open a new terminal and use the provided `environment-setup-*` script to have
+the necessary environment variables setup:
 
 ```bash
 # set the environment
