@@ -241,6 +241,16 @@ file build-qemu_yocto_linux/exe/host/*
 
 ```
 
+The expected output should show ELF binaries for the target architecture (eg
+`64-bit RISC-V`) in `exe/cpu*` and the for the host machine (eg `ELF 64-bit
+x86-64`) in `exe/host/`. Similar to:
+
+```bash
+build-qemu_yocto_linux/exe/cpu1/core-cpu1: ELF 64-bit LSB pie executable, UCB RISC-V, RVC, double-float ABI, version 1 (SYSV), dynamically linked, .....
+...
+build-qemu_yocto_linux/exe/host/cmd_send: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, .....
+```
+
 ### Verify principal Functionality
 
 Using the native and target sysroots in the SDK, the target binaries can be run on :
