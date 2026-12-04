@@ -76,7 +76,7 @@ kas shell meta-aerospace/kas/cfs-sgl-qemuriscv64.yml
 > ***Note:*** 
 > For qemuarm64 target use the `cfs-sgl-qemuarm64.yml` configuration file.
 > This guide uses `qemuriscv64` so you need to adapt path or file names if necessary. 
-> If your planned target isn't available check the section [Create a target configuration file](#create-a-target-configuration-file) 
+> If your planned target isn't available check the [FAQ: Create a target configuration file](#create-a-target-configuration-file) 
 
 
 Compile the baseline Yocto image for the target.
@@ -242,7 +242,7 @@ file build-qemu_yocto_linux/exe/host/*
 ```
 
 The expected output should show ELF binaries for the target architecture (eg
-`64-bit RISC-V`) in `exe/cpu*` and the for the host machine (eg `ELF 64-bit
+`64-bit RISC-V`) in `exe/cpu*` and for the host machine (eg `ELF 64-bit
 x86-64`) in `exe/host/`. Similar to:
 
 ```bash
@@ -253,7 +253,10 @@ build-qemu_yocto_linux/exe/host/cmd_send: ELF 64-bit LSB pie executable, x86-64,
 
 ### Verify principal Functionality
 
-Using the native and target sysroots in the SDK, the target binaries can be run on :
+#### Smoke test in QEMU user-mode emulation
+
+For a quick smoke test, the target binaries can be run using QEMU user-mode
+emulation (`qemu-riscv64`) together with the sysroot shipped with the SDK:
 
 ```bash
 # set the environment
@@ -266,6 +269,9 @@ cd ~/sgl-cfs-workspace/cFS/build-qemu_yocto_linux/exe/cpu1/
 
 sudo "$OECORE_NATIVE_SYSROOT/usr/bin/qemu-riscv64" -L "$OECORE_TARGET_SYSROOT"  ./core-cpu1
 ```
+
+> Note: `core-cpu1` requires some capabilities so we run it with sudo. For more information check the [FAQ](#faq)
+
 
 Open a second shell to send a NOOP command like this:
 
@@ -286,11 +292,13 @@ Expected output should include SAMPLE: NOOP command, similar to:
 EVS Port1 1980-012-14:08:44.50306 66/1/SAMPLE_APP 3: SAMPLE: NOOP command v<cFS version>
 ```
 
-
+For a more realistic test, run the binaries in the target image in QEMU system
+emulation. 
 
 ---
+### FAQ
 
-### Create a target configuration file
+#### Create a target configuration file
 
 The directory `kas/` contains the existing target configurations. If your
 planned target isn't available, copy an existing Kas configuration file to
@@ -310,4 +318,64 @@ parameters.
 More kas configurations that can serve as template can be found in
 the [Space Grade Linux repository](https://github.com/space-grade-linux/meta-sgl/tree/main/kas).
 
+#### Run cFS without sudo
 
+To run cFS in the QEMU user-emulation without the use of `sudo` you need to configure some parameter:
+
+
+***max POSIX queue depth***
+
+Check the max POSIX queue depth as the default is only 10.
+An error message like this might happen if the max queue depth isn't high enough: 
+
+```text
+OS_QueueCreate Error. errno = 22 
+...
+CFE_EVS_TaskInit: Call to CFE_SB_CreatePipe Failed.
+```
+
+Check and set temporary using `sysctl`.
+
+```bash
+# check curretn setting 
+sudo sysctl fs.mqueue.msg_max
+
+# cFS creates POSIX message queues deeper than the default limit of 10
+# set higher limit
+sudo sysctl -w fs.mqueue.msg_max=1024
+```
+
+To set the value permanent, create a file `/etc/sysctl.d/increase-message-queue-depth.conf`:
+
+```text
+fs.mqueue.msg_max=1024
+```
+
+
+***rtprio ulimit***
+
+cFS want to set a higher scheduling priority, if the user isn't allowed to do
+this you might get a similar error message:
+
+```text
+OS_Posix_TaskAPI_Impl_Init():401:Selected policy 2 for RT tasks, root task = 99
+OS_Posix_TaskAPI_Impl_Init():419:Could not setschedparam in main thread: Operation not permitted (1  
+```
+
+Check the user's configured ulimit:
+
+```bash
+# Show the maximum real-time scheduling priority
+ulimit -r
+```
+
+To increase the maximum scheduling priority allowed for this user, add an
+entry in `/etc/security/limits.conf`.
+
+```text
+...
+# Allow <youruser> rtprio up to 99 
+youruser   -   rtprio      99
+```
+
+After logout and login `ulimit -r` should show the new set rtprio limit of 99
