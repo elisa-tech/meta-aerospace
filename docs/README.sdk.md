@@ -6,7 +6,7 @@ SPDX-License-Identifier: MIT
 
 This guide walks through generating a Yocto SDK using `kas` for a qemu target
 (`qemuarm64` or `qemuriscv64`), installing the SDK, and configuring NASA Core
-File System (cFS) to build against the SDK toolchain.
+Flight System (cFS) to build against the SDK toolchain.
 
 ---
 
@@ -210,7 +210,7 @@ cp ./sample_defs/riscv64-poky-linux_osconfig.cmake ./sample_defs/riscv64-sgl-lin
 
 ### Prepare, Compile, and Install cFS
 
-In case you're not building on the same machine as the SDK where created on,
+In case you're not building on the same machine as the SDK was created on,
 install necessary packages:
 
 ```bash
@@ -340,7 +340,7 @@ CFE_EVS_TaskInit: Call to CFE_SB_CreatePipe Failed.
 Check and set temporary using `sysctl`.
 
 ```bash
-# check curretn setting 
+# check current setting
 sudo sysctl fs.mqueue.msg_max
 
 # cFS creates POSIX message queues deeper than the default limit of 10
@@ -362,7 +362,7 @@ this you might get a similar error message:
 
 ```text
 OS_Posix_TaskAPI_Impl_Init():401:Selected policy 2 for RT tasks, root task = 99
-OS_Posix_TaskAPI_Impl_Init():419:Could not setschedparam in main thread: Operation not permitted (1  
+OS_Posix_TaskAPI_Impl_Init():419:Could not setschedparam in main thread: Operation not permitted (1)
 ```
 
 Check the user's configured ulimit:
