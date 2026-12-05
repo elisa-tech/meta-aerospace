@@ -6,7 +6,7 @@ SPDX-License-Identifier: MIT
 
 This guide walks through generating a Yocto SDK using `kas` for a qemu target
 (`qemuarm64` or `qemuriscv64`), installing the SDK, and configuring NASA Core
-File System (cFS) to build against the SDK toolchain.
+Flight System (cFS) to build against the SDK toolchain.
 
 ---
 
@@ -340,7 +340,7 @@ CFE_EVS_TaskInit: Call to CFE_SB_CreatePipe Failed.
 Check and set temporary using `sysctl`.
 
 ```bash
-# check curretn setting 
+# check current setting
 sudo sysctl fs.mqueue.msg_max
 
 # cFS creates POSIX message queues deeper than the default limit of 10
