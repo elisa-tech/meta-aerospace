@@ -44,6 +44,10 @@ kas build layers/meta-aerospace/kas/fprime-sgl-qemuarm64.yml
 See the per-framework READMEs linked above for what gets installed and
 for design notes on each set of recipes.
 
+If you would rather not install `kas` and the Yocto host packages yourself,
+use the development container: see
+[docs/README.devcontainer.md](docs/README.devcontainer.md).
+
 ## Space Grade Linux and ELISA
 
 This layer is developed in the context of the

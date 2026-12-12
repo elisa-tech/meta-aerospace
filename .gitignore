@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+
+# kas workspace output (mounted as container volumes by .devcontainer)
+/build/
+/downloads/
+/sstate-cache/
+/layers/
+build/
+downloads/
+sstate-cache/
+layers/

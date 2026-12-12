@@ -1,0 +1,65 @@
+{
+  "name": "meta-aerospace (Yocto + kas)",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "args": {
+      "KAS_VERSION": "5.5",
+      "USERNAME": "user"
+    }
+  },
+  "remoteUser": "user",
+  "updateRemoteUserUID": true,
+  "overrideCommand": true,
+  "features": {
+    "ghcr.io/devcontainers/features/git:1": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "mounts": [
+    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.gitconfig,target=/home/user/.gitconfig,type=bind,consistency=cached",
+    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.ssh,target=/home/user/.ssh,type=bind,consistency=cached",
+    "source=meta-aerospace-downloads,target=${containerWorkspaceFolder}/downloads,type=volume",
+    "source=meta-aerospace-sstate,target=${containerWorkspaceFolder}/sstate-cache,type=volume",
+    "source=meta-aerospace-build,target=${containerWorkspaceFolder}/build,type=volume"
+  ],
+  "containerEnv": {
+    "LANG": "en_US.UTF-8",
+    "LC_ALL": "en_US.UTF-8",
+    "KAS_WORK_DIR": "${containerWorkspaceFolder}"
+  },
+  "postCreateCommand": "/usr/local/bin/post-create",
+  "postStartCommand": "/usr/local/bin/post-start",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "DavidAnson.vscode-markdownlint",
+        "EditorConfig.EditorConfig",
+        "eamodio.gitlens",
+        "esbenp.prettier-vscode",
+        "kweihmann.oelint-vscode",
+        "ms-python.python",
+        "redhat.vscode-yaml",
+        "timonwong.shellcheck",
+        "yocto-project.yocto-bitbake"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "editor.formatOnPaste": false,
+        "editor.formatOnType": false,
+        "editor.insertSpaces": true,
+        "editor.tabSize": 2,
+        "files.insertFinalNewline": true,
+        "files.trimFinalNewlines": true,
+        "files.trimTrailingWhitespace": true,
+        "[json]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+        "[jsonc]": {
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+        "[yaml]": {
+          "editor.defaultFormatter": "redhat.vscode-yaml"
+        }
+      }
+    }
+  }
+}
