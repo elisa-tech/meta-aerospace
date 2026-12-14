@@ -29,7 +29,15 @@ def fpp_wheel_src(d):
 
 SRC_URI = "${@fpp_wheel_src(d)}"
 
+# Source layout, wrynose vs scarthgap (see cfs-7.0.1.inc): wrynose unpacks
+# subdir= sources under UNPACKDIR and fatals on any S mentioning WORKDIR
+# (unpack QA: "S should be set relative to UNPACKDIR"). Point S at where the
+# wheel's subdir= lands on wrynose; scarthgap keeps the historical explicit S.
 S = "${WORKDIR}/fprime-fpp-${PV}"
+python () {
+    if "wrynose" in (d.getVar("LAYERSERIES_CORENAMES") or "").split():
+        d.setVar("S", "${UNPACKDIR}/fprime-fpp-${PV}")
+}
 
 # The GraalVM native-image binary is prebuilt against the build host's glibc
 INHIBIT_SYSROOT_STRIP = "1"

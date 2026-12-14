@@ -55,6 +55,21 @@ SRC_URI = "gitsm://github.com/nasa/cFS.git;protocol=https;name=cfs;branch=dev \
            git://github.com/nasa/cfs-commandline-tools.git;protocol=https;name=commandline-tools;branch=dev;subdir=tools/commandline-tools\
 "
 
+# Source layout, wrynose vs scarthgap: scarthgap unpacks `subdir=` repos nested
+# under S (main repo at ${WORKDIR}/git), while wrynose unpacks them as
+# UNPACKDIR siblings (BB_GIT_DEFAULT_DESTSUFFIX + subdir relative to
+# UNPACKDIR) and fatals on an explicit S = .../git (unpack QA). Nest every
+# subdir repo under BP/ on wrynose to reproduce the scarthgap tree, and point
+# S at the wrynose default explicitly (delVar would erase it entirely — S must
+# be set at task time). scarthgap keeps the historical explicit S untouched.
+S = "${WORKDIR}/git"
+python () {
+    if "wrynose" in (d.getVar("LAYERSERIES_CORENAMES") or "").split():
+        bp = d.getVar("BP")
+        d.setVar("SRC_URI", d.getVar("SRC_URI").replace("subdir=", "subdir=%s/" % bp))
+        d.setVar("S", "${UNPACKDIR}/${BP}")
+}
+
 SRCREV = "d74cc5e2eae23c337ec33167e6c1cbb305dc67a3"
 SRCREV_cfe = "8011cff7a0f636c6a83f6470300ac490ebb2482b"
 SRCREV_osal = "31916a43daf72f062acab364ec235761bba8a2d4"

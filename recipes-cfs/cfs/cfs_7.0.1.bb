@@ -3,7 +3,7 @@ require ${BPN}-${PV}.inc
 
 SRC_URI += "file://override-tbltool.patch"
 
-S = "${WORKDIR}/git"
+# S is set in cfs-7.0.1.inc (wrynose/scarthgap conditional).
 
 DEPENDS = "cfs-hosttools-native"
 

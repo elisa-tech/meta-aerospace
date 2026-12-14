@@ -3,7 +3,7 @@ require cfs-${PV}.inc
 
 inherit cmake native
 
-S = "${WORKDIR}/git"
+# S is set in cfs-7.0.1.inc (wrynose/scarthgap conditional).
 
 # Add O_${CFS_CFG} as a Makefile variable to override the default
 EXTRA_OEMAKE = "O_${CFS_CFG}=${B}"

@@ -12,7 +12,17 @@ LIC_FILES_CHKSUM = "file://LICENSE.txt;md5=9ed4a07039b1bbecf29a156d2f6c9d37"
 SRC_URI = "git://github.com/nasa/fprime.git;protocol=https;nobranch=1"
 SRCREV = "f972bed2c56b1c497e70c6e7b1da7593e28f463b"
 
+# Source layout, wrynose vs scarthgap (see cfs-7.0.1.inc): wrynose unpacks
+# git repos under UNPACKDIR (BB_GIT_DEFAULT_DESTSUFFIX = BP) and fatals on an
+# explicit S = .../git (unpack QA: "S should be set relative to UNPACKDIR").
+# Point S at the wrynose default explicitly (delVar would erase it entirely
+# — S must be set at task time); scarthgap keeps the historical explicit S.
+# No subdir= repos here, so no SRC_URI rewrite is needed, unlike cfs.
 S = "${WORKDIR}/git"
+python () {
+    if "wrynose" in (d.getVar("LAYERSERIES_CORENAMES") or "").split():
+        d.setVar("S", "${UNPACKDIR}/${BP}")
+}
 
 inherit cmake python3native
 
