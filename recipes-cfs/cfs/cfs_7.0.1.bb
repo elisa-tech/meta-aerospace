@@ -7,7 +7,7 @@ S = "${WORKDIR}/git"
 
 DEPENDS = "cfs-hosttools-native"
 
-INSTALLPREFIX="/exe"
+INSTALLPREFIX = "/exe"
 
 # Add O_${CFS_CFG} as a Makefile variable to override the default
 EXTRA_OEMAKE = "\

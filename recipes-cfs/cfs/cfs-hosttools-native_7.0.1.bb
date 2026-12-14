@@ -9,10 +9,10 @@ S = "${WORKDIR}/git"
 EXTRA_OEMAKE = "O_${CFS_CFG}=${B}"
 
 # Use the native_std build configuration
-CFS_CFG="native_std"
+CFS_CFG = "native_std"
 
-MISSIONCONFIG="sample"
-TARGETSYSTEM="sgl-linux"
+MISSIONCONFIG = "sample"
+TARGETSYSTEM = "sgl-linux"
 
 OECMAKE_GENERATOR = "Unix Makefiles"
 EXTRA_OECMAKE = "\
