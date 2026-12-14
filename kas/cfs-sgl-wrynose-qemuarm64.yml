@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: MIT
+#
+# kas configuration building the NASA Core Flight System (cFS) sample
+# mission on top of the ELISA Space Grade Linux (SGL) wrynose/qemuarm64
+# configuration.
+#
+# Usage:
+#   kas build meta-aerospace/kas/cfs-sgl-wrynose-qemuarm64.yml
+#
+header:
+  version: 14
+  includes:
+    - repo: sgl
+      file: kas/yocto/wrynose.yml
+    - repo: sgl
+      file: kas/machine/qemuarm64.yml
+    - repo: sgl
+      file: kas/common.yml
+    - repo: sgl
+      file: kas/sgl/sgl.yml
+    - repo: sgl
+      file: kas/sgl/clang.yml
+
+repos:
+  # This repository (meta-aerospace)
+  meta-aerospace:
+
+  sgl:
+    url: "https://github.com/space-grade-linux/meta-sgl.git"
+    branch: "main"
+    path: "layers/meta-sgl"
+
+local_conf_header:
+  cfs: |
+    IMAGE_INSTALL:append = " cfs"
+

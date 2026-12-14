@@ -218,6 +218,8 @@ worse, the message/table ABI.
 | `do_fetch` fails on a git repo | Network issue or GitHub rate limit | Retry, or set `BB_NUMBER_THREADS = "1"` temporarily |
 | `elf2cfetbl: Exec format error` | Host tool built for wrong architecture | Ensure `cfs-hosttools-native` is in DEPENDS (already done in the recipe) |
 | Build uses excessive disk | `rm_work` is enabled by default via SGL; downloads are the main consumer | Set `DL_DIR` to a shared location in `local.conf` |
+| Build machine locks up or the OOM-killer fires (`dmesg` shows `Out of memory: Killed process`) | Bitbake's default parallelism exceeds host RAM, typically in big native builds (`gcc`, `clang-native`, `mesa-native`) | Lower `BB_NUMBER_THREADS` / `PARALLEL_MAKE` — see [Limiting the Host Resources Usage](https://docs.yoctoproject.org/6.0/dev-manual/limiting-resources.html) (Yocto Dev Manual §17) |
+| Next build refuses to start (stale `build/bitbake.lock`) after an OOM kill | The bitbake cooker server survived in the background and still holds the lock | Stop it from the build directory with `bitbake -m` (`--kill-server`) |
 
 ## Compatibility
 
