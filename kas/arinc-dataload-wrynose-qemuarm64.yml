@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: MIT
+# ARINC 615A/665 data-load demo on SGL wrynose (6.0), qemuarm64 (musl libc).
+#
+# Usage:
+#   kas build kas/arinc-dataload-wrynose-qemuarm64.yml
+#   kas shell kas/arinc-dataload-wrynose-qemuarm64.yml -c "bitbake arinc-615a-native"
+#   # See docs/README.arinc-dataload.md for the full QEMU UDP-forwarded demo transcript.
+#
+---
+header:
+  version: 14
+  includes:
+    - repo: sgl
+      file: kas/yocto/wrynose.yml
+    - repo: sgl
+      file: kas/machine/qemuarm64.yml
+    - repo: sgl
+      file: kas/common.yml
+    - repo: sgl
+      file: kas/sgl/sgl.yml
+
+repos:
+  # This repository (meta-aerospace) — the kas file lives here, so an empty entry
+  # is enough for kas to add this layer to bblayers.conf.
+  meta-aerospace:
+
+  sgl:
+    url: "https://github.com/space-grade-linux/meta-sgl.git"
+    branch: "main"
+    path: "layers/meta-sgl"
+
+target:
+  - arinc-dataload-image
+
+local_conf_header:
+  arinc-minimal: |
+    # Keep bulky fetch/state dirs next to (not inside) the build directory,
+    # so wiping build/ neither loses downloads nor invalidates sstate.
+    DL_DIR = "${TOPDIR}/../downloads"
+    SSTATE_DIR = "${TOPDIR}/../sstate-cache"
+    # TOPDIR defaults to ${KAS_WORK_DIR}/build; no explicit assignment needed.
+
+    # Minimal C runtime: musl libc (SGL references ${TCLIBC} without forcing glibc).
+    TCLIBC = "musl"
+
+    # BusyBox init + mdev (overrides SGL's INIT_MANAGER ?= "systemd", which
+    # then stays out of the image). wrynose appends DISTRO_FEATURES_DEFAULTS
+    # unconditionally, so clearing them is required for a minimal feature set.
+    INIT_MANAGER = "mdev-busybox"
+    DISTRO_FEATURES_DEFAULTS = ""
+    # Minimal feature set for the IPv4 ARINC 615A/665 demo on musl:
+    # - acl/xattr omitted: THA closure and BusyBox boot do not require libacl/libattr.
+    # - ipv6/seccomp omitted: demo uses IPv4 (10.0.2.15 DHCP + FIND/TFTP v4) with no sandbox runtime.
+    # - ldconfig omitted: musl does not use ld.so.cache.
+    # - usrmerge kept: structural for wrynose/oe-core.
+    DISTRO_FEATURES = "ipv4 usrmerge"
+    # Alternative if DEFAULTS-clearing proves too aggressive: keep DEFAULTS and list
+    # removals in DISTRO_FEATURES_OPTED_OUT — wrynose honours it via filter_default_features.
+    # Keep the image free of debug/network extras beyond udhcpc/mdev/inittab:
+    IMAGE_FEATURES:remove = "ssh-server-openssh package-management debug-tweaks"
+    PACKAGE_CLASSES = "package_ipk"
+    # keep SPDX for compliance unless the demo image must be minimal
+    # INHERIT_DISTRO:remove = "create-spdx"
+
+    # Shrink to BusyBox applets (package table in
+    # docs/README.arinc-dataload.md §4.4). Full tools replaced where the
+    # applet exists; THA closure libs stay (boost-program-options, spdlog/fmt,
+    # libxml++/libxml2, toolchain runtime).
+    # - tar: qemu.inc testimage debug archives, N/A on target; busybox tar covers use.
+    MACHINE_ESSENTIAL_EXTRA_RDEPENDS:remove = "tar"
+    # - busybox-syslog: nothing starts syslogd (inittab has no syslogd entry).
+    BAD_RECOMMENDATIONS:append = " busybox-syslog"
+    # - run-postinsts / util-linux-flock: cleared in arinc-dataload-image.bb
+    #   (after `require core-image-minimal.bb`, since image.bbclass uses hard `=`).
+
+    BB_HASHSERVE_UPSTREAM ?= "wss://hashserv.yoctoproject.org/ws"
+    SSTATE_MIRRORS ?= "file://.* https://sstate.yoctoproject.org/all/PATH;downloadfilename=PATH"
+
+    # Uncomment to keep recipe work dirs while iterating (disables rm_work
+    # for the demo recipes):
+    # RM_WORK_EXCLUDE += "arinc-615a arinc-615a-native arinc-dataload-image"
